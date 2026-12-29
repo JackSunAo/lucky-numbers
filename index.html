@@ -299,15 +299,77 @@
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
   }
+
+  /* ---------- 聊天 / 表情 / 对手棋盘放大 ---------- */
+  .chat-card{margin-top:12px; padding:14px 16px}
+  .chat-card h3{margin:0 0 10px; font-size:14px; color:var(--muted); letter-spacing:.06em; display:flex; align-items:center; gap:8px}
+  .chat-badge{background:var(--red); color:#fff; border-radius:999px; font-size:12px; font-weight:900;
+    min-width:20px; height:20px; padding:0 6px; display:inline-flex; align-items:center; justify-content:center}
+  .emoji-row{display:flex; gap:6px; overflow-x:auto; padding:2px 2px 10px; scrollbar-width:none}
+  .emoji-row::-webkit-scrollbar{display:none}
+  .emoji-btn{flex:0 0 auto; width:46px; height:46px; min-height:46px; border-radius:14px; font-size:24px;
+    background:var(--green-50); border:1.5px solid var(--line); display:flex; align-items:center; justify-content:center;
+    transition:transform .12s}
+  .emoji-btn:active{transform:scale(1.18)}
+  .chat-list{max-height:220px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding:2px}
+  .chat-empty{color:var(--muted); font-size:14px; text-align:center; padding:14px 0}
+  .chat-msg{display:flex; flex-direction:column; max-width:82%}
+  .chat-msg.me{align-self:flex-end; align-items:flex-end}
+  .chat-msg.them{align-self:flex-start; align-items:flex-start}
+  .chat-who{font-size:12px; color:var(--muted); font-weight:700; margin:0 4px 3px}
+  .chat-bubble{padding:9px 13px; border-radius:16px; font-size:15.5px; line-height:1.5; word-break:break-word;
+    background:#fff; border:1.5px solid var(--line); border-bottom-left-radius:5px}
+  .chat-msg.me .chat-bubble{background:linear-gradient(180deg,#22c55e,#16a34a); color:#fff; border:0; border-bottom-left-radius:16px; border-bottom-right-radius:5px}
+  .chat-bubble.big-emoji{font-size:34px; line-height:1.15; padding:6px 12px}
+  .chat-input-row{display:flex; gap:8px; margin-top:10px}
+  .chat-input{flex:1; min-width:0; min-height:48px; border-radius:14px; border:2px solid var(--line);
+    background:#f7fdf2; padding:10px 14px; font-size:16px; color:var(--ink); outline:none}
+  .chat-input:focus{border-color:var(--green-500); background:#fff}
+  .chat-send{width:84px; flex:0 0 auto; padding:10px; font-size:16px; border-radius:14px}
+  .chat-fab{position:fixed; left:14px; z-index:35;
+    bottom:calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    width:52px; height:52px; min-height:52px; border-radius:50%; font-size:24px;
+    background:rgba(255,255,255,.95); border:1.5px solid var(--line); box-shadow:var(--shadow-sm);
+    display:none; align-items:center; justify-content:center}
+  body[data-screen="game"] .chat-fab{display:inline-flex;
+    bottom:calc(86px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  .chat-fab .chat-badge{position:absolute; top:-4px; right:-4px}
+  .chat-fab:active{transform:scale(.94)}
+  #emojiLayer{position:fixed; inset:0; pointer-events:none; z-index:55; overflow:hidden}
+  .emoji-pop{position:absolute; bottom:18%; display:flex; flex-direction:column; align-items:center; gap:2px;
+    animation:emojiFloat 2.6s cubic-bezier(.2,.7,.3,1) forwards}
+  .emoji-pop .e{font-size:84px; line-height:1; filter:drop-shadow(0 10px 18px rgba(21,83,45,.35))}
+  .emoji-pop .who{background:rgba(20,60,34,.92); color:#f0fdf4; font-size:13px; font-weight:800;
+    padding:4px 12px; border-radius:999px; white-space:nowrap}
+  @keyframes emojiFloat{0%{transform:translateY(60px) scale(.4); opacity:0}
+    14%{transform:translateY(0) scale(1.12); opacity:1}
+    24%{transform:translateY(-14px) scale(1)}
+    70%{transform:translateY(-90px) scale(1); opacity:1}
+    100%{transform:translateY(-190px) scale(.92); opacity:0}}
+  button.mini-board{cursor:pointer; padding:5px; min-height:0; position:relative; transition:transform .12s}
+  button.mini-board:active{transform:scale(.95)}
+  .mini-zoom-hint{position:absolute; right:-6px; bottom:-8px; background:#fff; color:var(--green-800);
+    font-size:11px; font-weight:900; border-radius:999px; padding:2px 8px; box-shadow:var(--shadow-sm); white-space:nowrap}
+  .opp-big-board{display:grid; grid-template-columns:repeat(4,1fr); gap:8px;
+    background:linear-gradient(160deg,#1e6b38,#14532d); padding:10px; border-radius:20px;
+    box-shadow:inset 0 3px 10px rgba(0,0,0,.35)}
+  .opp-big-cell{aspect-ratio:1; border-radius:18%; background:rgba(255,255,255,.13);
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.28), inset 0 0 0 1.5px rgba(255,255,255,.14);
+    display:flex; align-items:center; justify-content:center; position:relative}
+  .opp-big-cell.diag{box-shadow:inset 0 2px 6px rgba(0,0,0,.28), inset 0 0 0 2px rgba(251,191,36,.75)}
+  .opp-big-cell .tile{width:100%; height:100%; font-size:clamp(28px,9vw,44px); border-radius:18%}
+  .opp-big-cell .clover-ghost{width:52%; height:52%; fill:rgba(255,255,255,.20)}
+  .opp-big-cell.just{box-shadow:inset 0 0 0 3px #fff, 0 0 14px 3px rgba(255,255,255,.55)}
+  .opp-modal-stats{text-align:center; color:var(--muted); font-weight:800; font-size:15px; margin:12px 0 4px; line-height:1.7}
   .game-grid{display:flex; flex-direction:column}
-  .table-card{order:1} .board-zone{order:2; margin-bottom:12px} .opp-card{order:3} .log-card{order:4}
+  .table-card{order:1} .board-zone{order:2; margin-bottom:12px} .opp-card{order:3} .log-card{order:4} .chat-card{order:5}
   @media (min-width:920px){
     .wrap{max-width:980px; padding-top:28px}
     .lobby-wrap,.wait-wrap{max-width:560px}
     .game-grid{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(300px,.85fr);
-      grid-template-areas:"board opp" "board table" "board log"; gap:0 16px; align-items:start}
+      grid-template-areas:"board opp" "board table" "board log" "board chat"; gap:0 16px; align-items:start}
     .board-zone{grid-area:board; min-width:0}
-    .opp-card{grid-area:opp} .table-card{grid-area:table} .log-card{grid-area:log}
+    .opp-card{grid-area:opp} .table-card{grid-area:table} .log-card{grid-area:log} .chat-card{grid-area:chat}
     .cell .tile{font-size:44px}
     .hero h1{font-size:52px}
   }
@@ -431,7 +493,7 @@
           <div class="opp-sub" id="oppSub">已填 4 / 16 · 牌堆 16 张</div>
           <div class="progress"><i id="oppProgress" style="width:25%"></i></div>
         </div>
-        <div class="mini-board" id="oppMini" aria-label="对方棋盘"></div>
+        <button class="mini-board" id="oppMini" aria-label="点击放大查看对方棋盘" title="点击放大查看对方棋盘"></button>
       </section>
 
       <section class="card table-card">
@@ -458,6 +520,16 @@
         <h3>对局动态</h3>
         <ul class="log-list" id="logList"></ul>
       </section>
+      <section class="card chat-card" id="chatCard">
+        <h3>💬 聊天 <span class="chat-badge hidden" id="chatBadge">0</span></h3>
+        <div class="emoji-row" id="emojiRow" aria-label="快捷表情"></div>
+        <div class="chat-list" id="chatList" aria-live="polite"></div>
+        <div class="chat-input-row">
+          <input class="chat-input" id="chatInput" maxlength="120" placeholder="跟对方说句话…" autocomplete="off" enterkeyhint="send" />
+          <button class="btn btn-primary chat-send" id="chatSendBtn">发送</button>
+        </div>
+      </section>
+
   </div>
 </main>
 
@@ -511,6 +583,21 @@
   </div>
 </div>
 
+
+<!-- ============ OPP BOARD MODAL ============ -->
+<div class="modal-backdrop hidden" id="oppModal" role="dialog" aria-modal="true" aria-label="对方棋盘放大查看">
+  <div class="modal">
+    <button class="icon-btn close-x" data-close="oppModal" aria-label="关闭">✕</button>
+    <h2 id="oppModalTitle">对方的棋盘</h2>
+    <div class="opp-big-board" id="oppBigBoard"></div>
+    <p class="opp-modal-stats" id="oppModalStats"></p>
+    <div class="modal-btns" style="margin-top:10px">
+      <button class="btn btn-primary" data-close="oppModal">看好了，回去下棋</button>
+    </div>
+  </div>
+</div>
+<button class="chat-fab" id="chatFab" aria-label="打开聊天">💬<span class="chat-badge hidden" id="chatFabBadge">0</span></button>
+<div id="emojiLayer" aria-hidden="true"></div>
 <button class="bgm-btn" id="bgmBtn" aria-label="切换背景音乐">
   <span aria-hidden="true">🎵</span><span id="bgmName">清晨花园</span>
   <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -696,7 +783,8 @@ var app={
   presenceTimer:null, joinTimer:null, connectTimer:null, actionLock:false,
   aiTimer:null, aiBusy:false,
   lastPendingSeq:-1, lastPlacedSeq:-1, celebratedRound:-1,
-  confirmCallback:null
+  confirmCallback:null,
+  chat:[], chatUnread:0, lastEmojiAt:0, aiChatTimer:null
 };
 
 function toast(msg, ms){
@@ -1116,7 +1204,8 @@ function renderGame(){
       ? '<div class="mini-cell filled band'+bandOf(v)+just+'">'+v+'</div>'
       : '<div class="mini-cell"></div>';
   }
-  $("oppMini").innerHTML=mini;
+  $("oppMini").innerHTML=mini+'<span class="mini-zoom-hint">🔍 放大</span>';
+  if(!$("oppModal").classList.contains("hidden")) renderOppBig();
 
   /* 桌面：牌堆 / 待放牌 / 弃牌 */
   var myPile=pileCountOf(st,me);
@@ -1439,6 +1528,159 @@ function maybeAiTurn(){
   }, 750);
 }
 
+
+/* ================= 聊天 / 互动表情 / 对手棋盘放大 ================= */
+var CHAT_EMOJIS=["😀","😂","😎","🤔","😱","👍","👏","🔥","🍀","😭","🥳","💪"];
+var AI_CHAT_LINES=["哈哈，这步有意思！","让我想想放哪好…","你这棋盘排得挺整齐呀🍀","别急别急，好牌在后面","这张弃牌我可要拿走了😎","运气也是实力的一部分！","哇，差一点就填满了","稳住，我们能赢💪"];
+function chatReset(){
+  app.chat=[]; app.chatUnread=0;
+  clearTimeout(app.aiChatTimer);
+  renderChat();
+}
+function chatVisible(){
+  var el=$("chatCard"); if(!el || app.screen!=="game") return false;
+  var r=el.getBoundingClientRect();
+  return r.top<window.innerHeight && r.bottom>0 && !document.hidden;
+}
+function renderChat(){
+  var list=$("chatList"); if(!list) return;
+  if(!app.chat.length){
+    list.innerHTML='<div class="chat-empty">还没有消息，发个表情打个招呼吧 🍀</div>';
+  }else{
+    list.innerHTML=app.chat.map(function(m){
+      var bubble=m.emoji
+        ? '<div class="chat-bubble big-emoji">'+esc(m.emoji)+'</div>'
+        : '<div class="chat-bubble">'+esc(m.text)+'</div>';
+      return '<div class="chat-msg '+(m.me?"me":"them")+'">'+
+        '<div class="chat-who">'+esc(m.name)+'</div>'+bubble+'</div>';
+    }).join("");
+    list.scrollTop=list.scrollHeight;
+  }
+  [$("chatBadge"),$("chatFabBadge")].forEach(function(b){
+    if(!b) return;
+    b.textContent=app.chatUnread>99?"99+":app.chatUnread;
+    b.classList.toggle("hidden", app.chatUnread<=0);
+  });
+}
+function addChatMsg(name, text, emoji, me){
+  app.chat.push({name:(name||"好友").toString().slice(0,12),
+    text:text?String(text).slice(0,120):"", emoji:emoji||"", me:!!me});
+  if(app.chat.length>60) app.chat.splice(0, app.chat.length-60);
+  if(!me && !chatVisible()) app.chatUnread++;
+  renderChat();
+}
+function popEmoji(name, emoji){
+  var layer=$("emojiLayer"); if(!layer) return;
+  var el=document.createElement("div");
+  el.className="emoji-pop";
+  el.style.left=(18+Math.random()*56)+"vw";
+  el.innerHTML='<span class="e">'+esc(emoji)+'</span>'+
+    '<span class="who">'+esc((name||"好友").toString().slice(0,12))+'</span>';
+  layer.appendChild(el);
+  setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 2700);
+}
+function aiChatReply(){
+  if(app.mode!=="solo") return;
+  clearTimeout(app.aiChatTimer);
+  app.aiChatTimer=setTimeout(function(){
+    if(app.mode!=="solo" || app.screen!=="game") return;
+    if(Math.random()<0.45){
+      var e=CHAT_EMOJIS[Math.floor(Math.random()*CHAT_EMOJIS.length)];
+      addChatMsg("小草 AI", "", e, false);
+      popEmoji("小草 AI", e);
+    }else{
+      addChatMsg("小草 AI", AI_CHAT_LINES[Math.floor(Math.random()*AI_CHAT_LINES.length)], "", false);
+    }
+    sfx("click");
+  }, 900+Math.random()*1100);
+}
+function sendChat(text, emoji){
+  text=(text||"").trim().slice(0,120);
+  if(!text && !emoji) return;
+  if(app.mode==="solo"){
+    addChatMsg(app.myName, text, emoji, true);
+    if(emoji) popEmoji(app.myName, emoji);
+    aiChatReply();
+    return;
+  }
+  if(app.mode!=="host" && app.mode!=="guest") return;
+  if(!app.mqttConnected){ toast("连接已断开，消息没发出去，等重连后再试"); sfx("error"); return; }
+  var msg=emoji? {type:"emoji", emoji:emoji} : {type:"chat", text:text};
+  if(app.mode==="host"){ msg.to=app.acceptedGuestId; msg.name=app.myName; sendToGuest(msg); }
+  else sendToHost(msg);
+  addChatMsg(app.myName, text, emoji, true);
+  if(emoji) popEmoji(app.myName, emoji);
+}
+function receiveChat(name, text, emoji){
+  text=text?String(text).slice(0,120):"";
+  if(emoji && CHAT_EMOJIS.indexOf(emoji)<0) emoji="";
+  if(!text && !emoji) return;
+  addChatMsg(name, text, emoji, false);
+  if(emoji) popEmoji(name, emoji);
+  sfx("click");
+  if(!chatVisible()) toast((name||"好友")+"："+(emoji||text), 2200);
+}
+function renderOppBig(){
+  var st=app.state; if(!st) return;
+  var opp=1-app.myIndex, board=st.boards[opp];
+  var name=st.players[opp].name||"好友";
+  $("oppModalTitle").textContent=name+" 的棋盘";
+  var html="";
+  for(var i=0;i<16;i++){
+    var v=board[i], r=Math.floor(i/4), c=i%4;
+    var cls="opp-big-cell"+(r===c?" diag":"")+
+      ((st.lastMove && st.lastMove.player===opp && st.lastMove.cell===i)?" just":"");
+    html+='<div class="'+cls+'">'+(v!=null?tileHTML(v)
+      :'<svg class="clover-ghost" aria-hidden="true"><use href="#clover"/></svg>')+'</div>';
+  }
+  $("oppBigBoard").innerHTML=html;
+  var pend=(st.pending && st.pending.player===opp)
+    ? " · 手里拿着 "+st.pending.tile+"，正在考虑放哪" : "";
+  $("oppModalStats").innerHTML="已填 <b>"+filledCount(board)+" / 16</b> · 牌堆剩 <b>"+
+    pileCountOf(st,opp)+"</b> 张 · 胜场 <b>"+st.scores[opp]+"</b>"+esc(pend)+
+    "<br>白框是对方刚放的牌 · 金框是对角线";
+}
+function initChatUI(){
+  $("emojiRow").innerHTML=CHAT_EMOJIS.map(function(e){
+    return '<button class="emoji-btn" data-emoji="'+e+'" aria-label="发送表情 '+e+'">'+e+'</button>';
+  }).join("");
+  $("emojiRow").addEventListener("click", function(ev){
+    var btn=ev.target.closest? ev.target.closest("[data-emoji]") : null;
+    if(!btn) return;
+    var now=Date.now();
+    if(now-app.lastEmojiAt<700) return;
+    app.lastEmojiAt=now;
+    sfx("click");
+    sendChat("", btn.getAttribute("data-emoji"));
+  });
+  function doSend(){
+    var v=$("chatInput").value;
+    if(!v.trim()) return;
+    $("chatInput").value="";
+    sendChat(v, "");
+  }
+  $("chatSendBtn").onclick=doSend;
+  $("chatInput").addEventListener("keydown", function(e){ if(e.key==="Enter") doSend(); });
+  $("chatFab").onclick=function(){
+    app.chatUnread=0; renderChat();
+    $("chatCard").scrollIntoView({behavior:"smooth", block:"center"});
+    setTimeout(function(){ try{ $("chatInput").focus({preventScroll:true}); }catch(e){} }, 450);
+  };
+  window.addEventListener("scroll", function(){
+    if(app.chatUnread>0 && chatVisible()){ app.chatUnread=0; renderChat(); }
+  }, {passive:true});
+  $("oppMini").onclick=function(){
+    if(!app.state) return;
+    sfx("click");
+    renderOppBig();
+    openModal("oppModal");
+  };
+  $("oppModal").addEventListener("click", function(e){
+    if(e.target===this) closeModal("oppModal");
+  });
+  renderChat();
+}
+
 /* ================= MQTT 联机（WebSocket，微信 webview 可用） =================
    房主权威：房主订阅 ln-game/{code}/guest 收加入/操作请求，
    把对局状态发布到 ln-game/{code}/host（retain，客人加入即拿到最新状态）。
@@ -1578,6 +1820,8 @@ function backToLobby(msg){
   app.hostId=""; app.guestId=""; app.acceptedGuestId=null; app.joinSettled=false;
   setConnBanner(false); setLobbyBusy(false); setLobbyStatus("");
   $("winModal").classList.add("hidden");
+  $("oppModal").classList.add("hidden");
+  chatReset();
   showScreen("lobby");
   if(msg) toast(msg, 3600);
 }
@@ -1777,6 +2021,10 @@ function onGuestMessage(msg){
     afterStateChange();
     return;
   }
+  if(msg.type==="chat" || msg.type==="emoji"){
+    receiveChat(app.state.players[1].name, msg.text, msg.emoji);
+    return;
+  }
   if(msg.type==="rematch"){
     if(app.state.phase==="finished"){
       toast(app.state.players[1].name+" 想再来一局，开局！");
@@ -1876,6 +2124,13 @@ function onHostMessage(msg){
     if(msg.to===app.guestId){ toast(msg.message); sfx("error"); }
     return;
   }
+  if(msg.type==="chat" || msg.type==="emoji"){
+    if(msg.to && msg.to!==app.guestId) return;
+    if(app.hostId && msg.hostId && msg.hostId!==app.hostId) return;
+    app.lastHostSeen=Date.now();
+    receiveChat(msg.name || (app.state && app.state.players[0].name) || "房主", msg.text, msg.emoji);
+    return;
+  }
   if(msg.type==="error"){
     if(msg.to===app.guestId){
       clearTimeout(app.joinTimer);
@@ -1916,6 +2171,7 @@ function createRoom(){
     app.hostId=randId("host"); app.guestId=""; app.acceptedGuestId=null;
     app.brokerIdx=0; app.joinSettled=false;
     app.state=newGameState(name, null);
+    chatReset();
     app.previewCell=null; app.lastPendingSeq=-1; app.lastPlacedSeq=-1;
     setLobbyBusy(false); setLobbyStatus("");
     showScreen("wait"); renderWait();
@@ -1947,6 +2203,7 @@ function joinRoom(){
     app.guestId=randId("guest"); app.hostId=""; app.acceptedGuestId=null;
     app.brokerIdx=0; app.joinSettled=false;
     app.state=newGameState("房主", name);
+    chatReset();
     app.previewCell=null; app.lastPendingSeq=-1; app.lastPlacedSeq=-1;
     setLobbyBusy(false); setLobbyStatus("");
     showScreen("wait"); renderWait();
@@ -1994,6 +2251,7 @@ function startSolo(){
   app.joinSettled=false; setLobbyBusy(false); setLobbyStatus("");
   app.mode="solo"; app.myIndex=0; app.myName=name; app.roomCode="";
   app.state=newGameState(name, "小草 AI");
+  chatReset();
   app.previewCell=null; app.lastPendingSeq=-1; app.lastPlacedSeq=-1;
   setConnBanner(false);
   dealRound(app.state);
@@ -2135,9 +2393,10 @@ function init(){
     $(id).addEventListener("click", function(e){ if(e.target===this) closeModal(id); });
   });
   document.addEventListener("keydown", function(e){
-    if(e.key==="Escape"){ closeModal("rulesModal"); closeModal("confirmModal"); }
+    if(e.key==="Escape"){ closeModal("rulesModal"); closeModal("confirmModal"); closeModal("oppModal"); }
   });
 }
+initChatUI();
 init();
 })();
 </script>

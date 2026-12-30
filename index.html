@@ -213,13 +213,9 @@
   .pending-slot .flip-in{animation:flipIn .5s cubic-bezier(.2,1.4,.4,1)}
   @keyframes flipIn{0%{transform:rotateY(90deg) scale(.7);opacity:0}60%{transform:rotateY(-12deg) scale(1.08);opacity:1}100%{transform:rotateY(0) scale(1)}}
   .discard-strip{margin-top:12px; border-top:1.5px dashed var(--line); padding-top:10px}
-  .discard-strip h4{margin:0 0 8px; font-size:13px; color:var(--muted); letter-spacing:.04em}
+  .discard-strip h4{text-align:center; margin:0 0 8px; font-size:13px; color:var(--muted); letter-spacing:.04em}
   .discard-strip h4 b{color:var(--green-900)}
-  .discard-cols{display:flex; gap:10px}
-  .discard-col{flex:1; min-width:0; background:#f3f9ec; border:1.5px solid var(--line); border-radius:14px; padding:8px 8px 6px}
-  .discard-who{font-size:12.5px; font-weight:900; color:var(--muted); text-align:center; margin-bottom:6px;
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .discard-who.me{color:#15803d}.discard-who.opp{color:#c2410c}
+  .discard-col{max-width:180px; margin:0 auto; background:#f3f9ec; border:1.5px solid var(--line); border-radius:14px; padding:8px 8px 6px}
   .discard-list{display:flex; flex-direction:column; align-items:center; gap:4px;
     max-height:168px; overflow-y:auto; overscroll-behavior:contain; padding:8px 2px 4px; scrollbar-width:thin}
   .discard-chip{width:34px; height:34px; flex:0 0 auto; border-radius:10px; display:flex; align-items:center; justify-content:center;
@@ -233,7 +229,7 @@
   .discard-chip.newest{animation:discardIn .45s cubic-bezier(.2,1.6,.4,1)}
   @keyframes discardIn{0%{transform:translateY(-14px) scale(.6);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
   .discard-none{font-size:13px; color:#a9c2ab; font-weight:700; padding:6px 0}
-  .discard-note{font-size:12px; color:var(--muted); font-weight:700; margin:8px 2px 0; line-height:1.5}
+  .discard-note{text-align:center; font-size:12px; color:var(--muted); font-weight:700; margin:8px 2px 0; line-height:1.5}
   .guide{margin:12px 2px 2px; text-align:center; font-size:15.5px; font-weight:700; color:var(--green-900); line-height:1.55; min-height:24px}
   .guide .warn{color:var(--orange-d)}
 
@@ -473,7 +469,7 @@
     </div>
     <button class="rules-link" id="rulesBtnLobby">第一次玩？先看规则（一分钟看懂）</button>
   </section>
-  <p class="free-note">免费游玩 · 微信里打开就能联机，请保持页面打开别切走太久 · 版本 v8</p>
+  <p class="free-note">免费游玩 · 微信里打开就能联机，请保持页面打开别切走太久 · 版本 v9</p>
 </main>
 
 <!-- ============ WAITING ============ -->
@@ -565,7 +561,7 @@
           </div>
         </div>
         <p class="guide" id="guideText" aria-live="polite"></p>
-        <div class="discard-strip" id="discardStrip" aria-label="双方弃牌"></div>
+        <div class="discard-strip" id="discardStrip" aria-label="共同弃牌堆"></div>
       </section>
 
       <section class="card log-card">
@@ -600,7 +596,7 @@
     <p class="hint" style="text-align:center;margin:4px 0 0">每行左→右、每列上→下，数字必须<b>严格递增</b>（不能相等）</p>
     <div class="rule-step"><span class="n">2</span><div><b>轮到你时二选一：</b><br>· 从<b>自己牌堆</b>抽一张；<br>· 或拿<b>公共弃牌顶</b>那张（拿了就<b>必须放下</b>，不能反悔）。</div></div>
     <div class="rule-step"><span class="n">3</span><div><b>放牌：</b>可以放进空格，也可以<b>替换</b>棋盘上已有的牌——被换下来的牌面朝上进公共弃牌区。放的位置必须满足行列递增，合法位置会<b>绿色呼吸高亮</b>，点格子先预览、再确认，不怕误触。</div></div>
-    <div class="rule-step"><span class="n">4</span><div><b>弃牌：</b>从牌堆抽的牌如果不想放（或没地方放），可以直接弃掉进公共弃牌区——但要小心，好牌可能被对方拿走。双方弃过的牌都会显示在桌面下方（各一列，按弃掉先后从上到下排列），埋在下面的拿不回来了——看对方弃了什么，就能推算他还剩哪些数字。</div></div>
+    <div class="rule-step"><span class="n">4</span><div><b>弃牌：</b>从牌堆抽的牌如果不想放（或没地方放），可以直接弃掉进公共弃牌区——但要小心，好牌可能被对方拿走。双方共同的弃牌堆会显示在桌面下方（一列，按弃掉先后从上到下排列，最新弃的在最下面），埋在下面的拿不回来了——看着弃牌堆里已有哪些数字，就能推算还剩哪些数字没出。</div></div>
     <div class="rule-step"><span class="n">5</span><div><b>获胜：</b>先填满 16 格的人获胜。若双方牌堆都抽完还没人填满，比<b>空格数</b>（少者胜），再相同比棋盘<b>数字总和</b>（大者胜），还相同算平局。</div></div>
     <div class="rule-step"><span class="n">6</span><div><b>倒计时：</b>每回合有 <b>60 秒</b>决策时间，最后 10 秒会变红提醒、最后 5 秒有滴答声。超时会自动处理：抽的牌自动弃掉，拿的弃牌自动放到一个合法位置，没抽牌则自动抽一张弃掉。</div></div>
     <div class="rule-note"><b>小技巧：</b>小数字（1–5）适合左上区域，大数字（16–20）适合右下区域；中间的数留给对角线附近。替换不是浪费——把放错位置的牌换出来，往往是翻盘关键。</div>
@@ -1462,39 +1458,26 @@ function renderGame(){
     : discardLegal? "拿弃牌 "+discardTop+"（拿了必须放）"
     : "弃牌 "+discardTop+" 在你的棋盘上没有合法位置，不能拿";
 
-  /* 双方弃牌列：各一列，按弃掉的先后从上到下逐张列，新增往下追加 */
+  /* 共同弃牌堆：一列，按弃掉先后从上到下逐张列，新增往下追加（不分谁弃的） */
   (function(){
-    var by=st.discardBy||[];
-    function listFor(p){
-      var items=[];
-      for(var di=0;di<st.discard.length;di++){
-        if((by[di]==null?-1:by[di])===p) items.push({v:st.discard[di], top:di===st.discard.length-1, idx:di});
-      }
-      /* items 已按弃牌先后（discard 数组顺序）排列，不排序 */
-      if(!items.length) return '<span class="discard-none">还没弃过牌</span>';
-      return items.map(function(it){
-        var isNew=it.idx===st.discard.length-1 && app.lastDiscardSeen!==st.discard.length;
-        return '<span class="discard-chip band'+bandOf(it.v)+(it.top?" top":"")+(isNew?" newest":"")+'" title="'+
-          (it.top?"最新弃的，在弃牌顶，可以拿":"已埋在弃牌堆下，拿不回来了")+'">'+it.v+'</span>';
+    var chips="";
+    if(!st.discard.length){
+      chips='<span class="discard-none">还没有弃牌</span>';
+    }else{
+      chips=st.discard.map(function(v,di){
+        var isTop=di===st.discard.length-1;
+        var isNew=isTop && app.lastDiscardSeen!==st.discard.length;
+        return '<span class="discard-chip band'+bandOf(v)+(isTop?" top":"")+(isNew?" newest":"")+'" title="'+
+          (isTop?"最新弃的，在弃牌顶，可以拿":"已埋在弃牌堆下，拿不回来了")+'">'+v+'</span>';
       }).join("");
     }
-    var html='<h4>🗑️ 双方弃牌 <b>· 共 '+st.discard.length+' 张</b>（按弃掉先后，从上到下）</h4>'+
-      '<div class="discard-cols">'+
-      '<div class="discard-col"><div class="discard-who opp">'+esc(st.players[opp].name||"对方")+'弃的</div>'+
-        '<div class="discard-list" id="oppDiscardList">'+listFor(opp)+'</div></div>'+
-      '<div class="discard-col"><div class="discard-who me">我弃的</div>'+
-        '<div class="discard-list" id="myDiscardList">'+listFor(me)+'</div></div>'+
-      '</div>';
-    var hasUnknown=st.discard.some(function(_,di){return by[di]==null||by[di]<0;});
-    if(hasUnknown) html+='<div class="discard-cols" style="margin-top:10px"><div class="discard-col">'+
-      '<div class="discard-who">之前弃的</div><div class="discard-list">'+listFor(-1)+'</div></div></div>';
-    html+='<p class="discard-note">越往下越新，带「顶」的是最新弃的、可以拿；上面变灰的已埋在弃牌堆下、拿不回来了。看对方按顺序弃了什么，就能推算他还剩哪些数字。列太长时在列内上下滑动看。</p>';
+    var html='<h4>🗑️ 弃牌堆 <b>· 共 '+st.discard.length+' 张</b>（按弃掉先后，从上到下）</h4>'+
+      '<div class="discard-col"><div class="discard-list" id="discardPileList">'+chips+'</div></div>'+
+      '<p class="discard-note">越往下越新，带「顶」的是最新弃的、可以拿；上面变灰的已埋在弃牌堆下、拿不回来了。看着堆里已有哪些数字，就能推算还剩哪些没出。列太长时在列内上下滑动看。</p>';
     $("discardStrip").innerHTML=html;
     /* 新增弃牌后自动滚到列底，露出最新一张 */
     if(app.lastDiscardSeen!==st.discard.length){
-      ["oppDiscardList","myDiscardList"].forEach(function(id){
-        var el=$(id); if(el) el.scrollTop=el.scrollHeight;
-      });
+      var el=$("discardPileList"); if(el) el.scrollTop=el.scrollHeight;
       app.lastDiscardSeen=st.discard.length;
     }
   })();

@@ -148,7 +148,7 @@ input[type=text]:focus{border-color:#ffb347}
       <b>玩法：</b>每回合从 3 个道具里选 1 个，轮流摆到赛道上（平台帮自己、陷阱坑对方），然后两人同时跑酷。<br>
       <b>计分：</b>自己冲过终点 +1 分；对方死在你摆的陷阱上，你再 +1 分。先到 <b>7 分</b>获胜，赛道上的道具每回合都会保留，越玩越疯狂！
     </div>
-    <div class="ver">免费游玩 · 微信里打开就能联机 · 建议横屏 · 版本 v1</div>
+    <div class="ver">免费游玩 · 微信里打开就能联机 · 建议横屏 · 版本 v2</div>
   </div>
 </div>
 
@@ -196,7 +196,7 @@ input[type=text]:focus{border-color:#ffb347}
    联机：MQTT over WSS（微信内置浏览器可用，无 WebRTC）
    房主权威状态机；跑酷阶段各自模拟自己的角色并广播位置。
    ================================================================ */
-var VERSION="v1", TARGET_SCORE=7, RUN_TIME=45;
+var VERSION="v2", TARGET_SCORE=7, RUN_TIME=45;
 var W=1600,H=900;
 var canvas=document.getElementById("game"), ctx=canvas.getContext("2d");
 function $(id){return document.getElementById(id)}
@@ -247,9 +247,12 @@ var MAPS={
 /* ---------------- 音频（WebAudio 合成，首次点击后启动） ---------------- */
 var AC=null,bgmOn=true,bgmTimer=null,bgmStep=0;
 function ensureAudio(){
-  if(AC){ if(AC.state==="suspended")AC.resume(); return; }
-  try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; }
-  if(bgmOn) startBgm();
+  if(!AC){
+    try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; }
+  }
+  if(AC.state!=="running"){ try{ var p=AC.resume(); if(p&&p.catch)p.catch(function(){}); }catch(e){} }
+  /* BGM 开着但调度器死了（切后台/退出重进）就重启，保证状态与实际一致 */
+  if(bgmOn && !bgmTimer) startBgm();
 }
 function tone(f,dur,type,vol,slideTo,delay){
   if(!AC)return;
@@ -292,7 +295,7 @@ var BGM_MEL=[523,587,659,784,659,587,523,440,523,587,659,587,523,0,440,0];
 function startBgm(){
   if(!AC||bgmTimer)return;
   bgmTimer=setInterval(function(){
-    if(!bgmOn)return;
+    if(!bgmOn||!AC||AC.state!=="running")return;
     var bar=Math.floor(bgmStep/8)%4, pos=bgmStep%8;
     if(pos===0)BGM_CHORDS[bar].forEach(function(f){tone(f,1.7,"triangle",0.028)});
     var m=BGM_MEL[bgmStep%16];
@@ -1987,6 +1990,12 @@ $("rotateOk").addEventListener("click",function(){
 window.addEventListener("resize",fit);
 window.addEventListener("orientationchange",function(){setTimeout(fit,250);});
 document.addEventListener("pointerdown",ensureAudio,{once:false});
+document.addEventListener("touchend",ensureAudio,{passive:true});
+document.addEventListener("click",ensureAudio);
+document.addEventListener("keydown",ensureAudio);
+document.addEventListener("visibilitychange",function(){ if(!document.hidden) ensureAudio(); });
+window.addEventListener("pageshow",ensureAudio);
+window.addEventListener("focus",ensureAudio);
 fit();
 requestAnimationFrame(render);
 /* 测试钩子（自动化测试用，不影响游玩） */

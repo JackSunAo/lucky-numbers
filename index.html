@@ -451,7 +451,7 @@
     </div>
     <button class="rules-link" id="rulesBtnLobby">第一次玩？先看规则（一分钟看懂）</button>
   </section>
-  <p class="free-note">免费游玩 · 微信里打开就能联机，请保持页面打开别切走太久 · 版本 v6</p>
+  <p class="free-note">免费游玩 · 微信里打开就能联机，请保持页面打开别切走太久 · 版本 v7</p>
 </main>
 
 <!-- ============ WAITING ============ -->
@@ -894,9 +894,8 @@ function ensureAudioCtx(){
     if(!AC) return null;
     app.audioCtx=new AC();
   }
-  if(app.audioCtx.state==="suspended"){
-    var p=app.audioCtx.resume();
-    if(p && p.catch) p.catch(function(){});
+  if(app.audioCtx.state!=="running"){
+    try{ var p=app.audioCtx.resume(); if(p && p.catch) p.catch(function(){}); }catch(e){}
   }
   return app.audioCtx;
 }
@@ -1143,7 +1142,9 @@ function bgmFadeTo(ctx,level,seconds){
   g.exponentialRampToValueAtTime(Math.max(level,0.0001),now+seconds);
 }
 function bgmStart(){
-  if(bgm.index===0 || bgm.playing || !bgm.unlocked) return;
+  if(bgm.index===0 || !bgm.unlocked) return;
+  if(bgm.playing && bgm.timer) return;
+  if(bgm.timer){ clearInterval(bgm.timer); bgm.timer=null; }
   var ctx=ensureAudioCtx();
   if(!ctx) return;
   bgmEnsureNodes(ctx);
@@ -1171,6 +1172,7 @@ function renderBgmBtn(){
   btn.title="点击切换 BGM（下一首："+next+"）";
 }
 function bgmCycle(){
+  bgm.unlocked=true;
   bgm.index=(bgm.index+1)%4;   /* 关→清晨花园→午后草地→星空庭院→关 */
   bgmSaveChoice();
   renderBgmBtn();
@@ -1190,14 +1192,24 @@ function bgmCycle(){
   }
 }
 /* 微信自动播放限制：首次点击/按键后才启动音频 */
-function bgmUnlock(){
-  if(bgm.unlocked){
-    if(app.audioCtx && app.audioCtx.state==="suspended" && !document.hidden) ensureAudioCtx();
-    return;
-  }
+function bgmRecover(){
+  /* 每次手势/回前台都调用：解锁、恢复被挂起的上下文、重启死掉的调度器 */
   bgm.unlocked=true;
-  if(bgm.index>0) bgmStart();
+  if(bgm.index===0) return;
+  var ctx=ensureAudioCtx();
+  if(!ctx) return;
+  if(!bgm.playing || !bgm.timer){
+    bgm.playing=false;
+    bgmStart();
+  }else{
+    /* 调度器还在但时钟被冻结过：把下一步拉回当前时间，避免长时间静音 */
+    if(bgm.nextStepTime<ctx.currentTime-0.4) bgm.nextStepTime=ctx.currentTime+0.06;
+    if(bgm.gain && bgm.gain.gain.value<0.05) bgmFadeTo(ctx,0.9,0.6);
+    bgmTick();
+  }
+  renderBgmBtn();
 }
+function bgmUnlock(){ bgmRecover(); }
 
 /* ================= 屏幕切换 ================= */
 function showScreen(name){
@@ -2487,13 +2499,10 @@ function init(){
   document.addEventListener("keydown",bgmUnlock);
   /* 切后台暂停、回前台恢复（挂起时钟，回来无缝续播） */
   document.addEventListener("visibilitychange",function(){
-    if(!app.audioCtx) return;
-    if(document.hidden){
-      if(app.audioCtx.state==="running") app.audioCtx.suspend();
-    }else if(bgm.unlocked){
-      ensureAudioCtx();
-    }
+    if(!document.hidden && bgm.unlocked) bgmRecover();
   });
+  window.addEventListener("pageshow",function(){ if(bgm.unlocked) bgmRecover(); });
+  window.addEventListener("focus",function(){ if(bgm.unlocked) bgmRecover(); });
   $("createBtn").onclick=createRoom;
   $("joinBtn").onclick=joinRoom;
   $("soloBtn").onclick=startSolo;

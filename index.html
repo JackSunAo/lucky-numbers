@@ -212,6 +212,28 @@
   .pending-slot .tile{width:76px;height:76px;font-size:36px}
   .pending-slot .flip-in{animation:flipIn .5s cubic-bezier(.2,1.4,.4,1)}
   @keyframes flipIn{0%{transform:rotateY(90deg) scale(.7);opacity:0}60%{transform:rotateY(-12deg) scale(1.08);opacity:1}100%{transform:rotateY(0) scale(1)}}
+  .discard-strip{margin-top:12px; border-top:1.5px dashed var(--line); padding-top:10px}
+  .discard-strip h4{margin:0 0 8px; font-size:13px; color:var(--muted); letter-spacing:.04em}
+  .discard-strip h4 b{color:var(--green-900)}
+  .discard-cols{display:flex; gap:10px}
+  .discard-col{flex:1; min-width:0; background:#f3f9ec; border:1.5px solid var(--line); border-radius:14px; padding:8px 8px 6px}
+  .discard-who{font-size:12.5px; font-weight:900; color:var(--muted); text-align:center; margin-bottom:6px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .discard-who.me{color:#15803d}.discard-who.opp{color:#c2410c}
+  .discard-list{display:flex; flex-direction:column; align-items:center; gap:4px;
+    max-height:168px; overflow-y:auto; overscroll-behavior:contain; padding:8px 2px 4px; scrollbar-width:thin}
+  .discard-chip{width:34px; height:34px; flex:0 0 auto; border-radius:10px; display:flex; align-items:center; justify-content:center;
+    font-size:16px; font-weight:900; font-variant-numeric:tabular-nums; position:relative;
+    filter:saturate(.45) brightness(1.06); opacity:.62}
+  .discard-chip.band1{background:#c4b5fd;color:#4c1d95}.discard-chip.band2{background:#f9a8d4;color:#831843}
+  .discard-chip.band3{background:#fdba74;color:#7c2d12}.discard-chip.band4{background:#fbbf24;color:#713f12}
+  .discard-chip.top{filter:none; opacity:1; box-shadow:0 0 0 2.5px #f59e0b, 0 3px 8px rgba(0,0,0,.18)}
+  .discard-chip.top::after{content:"顶"; position:absolute; top:-7px; right:-7px; background:#f59e0b; color:#fff;
+    font-size:9px; font-weight:900; border-radius:99px; padding:1px 4px; line-height:1.2}
+  .discard-chip.newest{animation:discardIn .45s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes discardIn{0%{transform:translateY(-14px) scale(.6);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
+  .discard-none{font-size:13px; color:#a9c2ab; font-weight:700; padding:6px 0}
+  .discard-note{font-size:12px; color:var(--muted); font-weight:700; margin:8px 2px 0; line-height:1.5}
   .guide{margin:12px 2px 2px; text-align:center; font-size:15.5px; font-weight:700; color:var(--green-900); line-height:1.55; min-height:24px}
   .guide .warn{color:var(--orange-d)}
 
@@ -451,7 +473,7 @@
     </div>
     <button class="rules-link" id="rulesBtnLobby">第一次玩？先看规则（一分钟看懂）</button>
   </section>
-  <p class="free-note">免费游玩 · 微信里打开就能联机，请保持页面打开别切走太久 · 版本 v7</p>
+  <p class="free-note">免费游玩 · 微信里打开就能联机，请保持页面打开别切走太久 · 版本 v8</p>
 </main>
 
 <!-- ============ WAITING ============ -->
@@ -543,6 +565,7 @@
           </div>
         </div>
         <p class="guide" id="guideText" aria-live="polite"></p>
+        <div class="discard-strip" id="discardStrip" aria-label="双方弃牌"></div>
       </section>
 
       <section class="card log-card">
@@ -577,7 +600,7 @@
     <p class="hint" style="text-align:center;margin:4px 0 0">每行左→右、每列上→下，数字必须<b>严格递增</b>（不能相等）</p>
     <div class="rule-step"><span class="n">2</span><div><b>轮到你时二选一：</b><br>· 从<b>自己牌堆</b>抽一张；<br>· 或拿<b>公共弃牌顶</b>那张（拿了就<b>必须放下</b>，不能反悔）。</div></div>
     <div class="rule-step"><span class="n">3</span><div><b>放牌：</b>可以放进空格，也可以<b>替换</b>棋盘上已有的牌——被换下来的牌面朝上进公共弃牌区。放的位置必须满足行列递增，合法位置会<b>绿色呼吸高亮</b>，点格子先预览、再确认，不怕误触。</div></div>
-    <div class="rule-step"><span class="n">4</span><div><b>弃牌：</b>从牌堆抽的牌如果不想放（或没地方放），可以直接弃掉进公共弃牌区——但要小心，好牌可能被对方拿走。</div></div>
+    <div class="rule-step"><span class="n">4</span><div><b>弃牌：</b>从牌堆抽的牌如果不想放（或没地方放），可以直接弃掉进公共弃牌区——但要小心，好牌可能被对方拿走。双方弃过的牌都会显示在桌面下方（各一列，按弃掉先后从上到下排列），埋在下面的拿不回来了——看对方弃了什么，就能推算他还剩哪些数字。</div></div>
     <div class="rule-step"><span class="n">5</span><div><b>获胜：</b>先填满 16 格的人获胜。若双方牌堆都抽完还没人填满，比<b>空格数</b>（少者胜），再相同比棋盘<b>数字总和</b>（大者胜），还相同算平局。</div></div>
     <div class="rule-step"><span class="n">6</span><div><b>倒计时：</b>每回合有 <b>60 秒</b>决策时间，最后 10 秒会变红提醒、最后 5 秒有滴答声。超时会自动处理：抽的牌自动弃掉，拿的弃牌自动放到一个合法位置，没抽牌则自动抽一张弃掉。</div></div>
     <div class="rule-note"><b>小技巧：</b>小数字（1–5）适合左上区域，大数字（16–20）适合右下区域；中间的数留给对角线附近。替换不是浪费——把放错位置的牌换出来，往往是翻盘关键。</div>
@@ -675,7 +698,7 @@ function newGameState(name0, name1){
     players:[{name:name0},{name:name1||null}],
     boards:[new Array(16).fill(null), new Array(16).fill(null)],
     piles:[[],[]], pileCounts:[16,16],
-    discard:[], pending:null,
+    discard:[], discardBy:[], pending:null,
     scores:[0,0], winner:null, winReason:"",
     lastMove:null, moveSeq:0, log:[],
     turnId:0, turnStartedAt:0, turnLimit:60
@@ -683,7 +706,7 @@ function newGameState(name0, name1){
 }
 function dealRound(st){
   st.boards=[new Array(16).fill(null), new Array(16).fill(null)];
-  st.piles=[]; st.discard=[]; st.pending=null; st.winner=null; st.winReason="";
+  st.piles=[]; st.discard=[]; st.discardBy=[]; st.pending=null; st.winner=null; st.winReason="";
   st.lastMove=null;
   for(var p=0;p<2;p++){
     var deck=shuffle([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]);
@@ -698,6 +721,16 @@ function dealRound(st){
   st.log=["第 "+st.round+" 局开始，"+st.players[st.starter].name+" 先手。开局 4 张已按大小放上对角线。"];
 }
 function pushLog(st, text){ st.log.unshift(text); if(st.log.length>8) st.log.length=8; }
+/* 弃牌归属：discardBy 与 discard 一一对应（谁弃的），随状态一起同步 */
+function pushDiscard(st, player, tile){
+  if(!st.discardBy) st.discardBy=st.discard.map(function(){return -1;});
+  st.discard.push(tile); st.discardBy.push(player);
+}
+function popDiscard(st){
+  var tile=st.discard.pop();
+  var by=(st.discardBy && st.discardBy.length)? st.discardBy.pop() : -1;
+  return {tile:tile, by:by};
+}
 
 function finishIfNeeded(st, mover){
   if(filledCount(st.boards[mover])===16){
@@ -740,7 +773,7 @@ function applyTimeout(st){
     var cells=legalCells(board, tile);
     var idx=best? best.cell : cells[0];
     var replaced=board[idx]; board[idx]=tile;
-    if(replaced!=null) st.discard.push(replaced);
+    if(replaced!=null) pushDiscard(st, player, replaced);
     st.pending=null;
     st.lastMove={player:player, action:replaced!=null?"swap":"place", tile:tile,
       cell:idx, replaced:replaced, seq:st.moveSeq, timeout:true};
@@ -751,25 +784,25 @@ function applyTimeout(st){
     if(legalCells(board,t1).length>0){
       placeAuto(t1, "⏰ "+name+" 超时，拿的弃牌 "+t1+" 自动放进棋盘。");
     }else{ /* 理论上拿的时候已校验有合法位，兜底退回弃牌区 */
-      st.discard.push(t1); st.pending=null;
+      pushDiscard(st, (st.pending.discardBy!=null?st.pending.discardBy:player), t1); st.pending=null;
       st.lastMove={player:player, action:"pass", seq:st.moveSeq, timeout:true};
       pushLog(st, "⏰ "+name+" 超时，弃牌 "+t1+" 无处可放，退回弃牌区跳过回合。");
     }
   }else if(st.pending && st.pending.player===player){
     var t2=st.pending.tile;
-    st.discard.push(t2); st.pending=null;
+    pushDiscard(st, player, t2); st.pending=null;
     st.lastMove={player:player, action:"discard", tile:t2, seq:st.moveSeq, timeout:true};
     pushLog(st, "⏰ "+name+" 超时，自动弃掉抽到的 "+t2+"。");
   }else if(st.piles[player].length>0){
     var t3=st.piles[player].pop();
     st.pileCounts[player]=st.piles[player].length;
-    st.discard.push(t3);
+    pushDiscard(st, player, t3);
     st.lastMove={player:player, action:"discard", tile:t3, seq:st.moveSeq, timeout:true};
     pushLog(st, "⏰ "+name+" 超时未抽牌，自动抽一张弃掉（"+t3+"）。");
   }else{
     var top=st.discard.length?st.discard[st.discard.length-1]:null;
     if(top!=null && legalCells(board,top).length>0){
-      st.discard.pop();
+      popDiscard(st);
       placeAuto(top, "⏰ "+name+" 超时，自动拿弃牌 "+top+" 放进棋盘。");
     }else{
       st.lastMove={player:player, action:"pass", seq:st.moveSeq, timeout:true};
@@ -803,8 +836,8 @@ function applyAction(st, player, action){
     var top=st.discard[st.discard.length-1];
     if(legalCells(board, top).length===0)
       return {ok:false,error:"弃牌 "+top+" 在你的棋盘上没有合法位置，拿了必须放，所以不能拿"};
-    st.discard.pop();
-    st.pending={player:player, tile:top, source:"discard", seq:st.moveSeq};
+    var taken=popDiscard(st);
+    st.pending={player:player, tile:top, source:"discard", seq:st.moveSeq, discardBy:taken.by};
     st.lastMove={player:player, action:"take", tile:top, seq:st.moveSeq};
     pushLog(st, name+" 拿走了弃牌顶的 "+top+"，必须放下。");
     return {ok:true};
@@ -816,7 +849,7 @@ function applyAction(st, player, action){
     if(!isLegal(board, idx, t)) return {ok:false,error:constraintText(board, idx, t)};
     var replaced=board[idx];
     board[idx]=t;
-    if(replaced!=null) st.discard.push(replaced);
+    if(replaced!=null) pushDiscard(st, player, replaced);
     st.pending=null;
     st.lastMove={player:player, action:replaced!=null?"swap":"place", tile:t, cell:idx, replaced:replaced, seq:st.moveSeq};
     pushLog(st, replaced!=null
@@ -829,7 +862,7 @@ function applyAction(st, player, action){
     if(!st.pending || st.pending.player!==player) return {ok:false,error:"手里没有要弃的牌"};
     if(st.pending.source!=="draw") return {ok:false,error:"拿的弃牌必须放下，不能再弃掉"};
     var dt=st.pending.tile;
-    st.discard.push(dt); st.pending=null;
+    pushDiscard(st, player, dt); st.pending=null;
     st.lastMove={player:player, action:"discard", tile:dt, seq:st.moveSeq};
     pushLog(st, name+" 弃掉了抽到的 "+dt+"。");
     endTurn(st, player);
@@ -1429,6 +1462,42 @@ function renderGame(){
     : discardLegal? "拿弃牌 "+discardTop+"（拿了必须放）"
     : "弃牌 "+discardTop+" 在你的棋盘上没有合法位置，不能拿";
 
+  /* 双方弃牌列：各一列，按弃掉的先后从上到下逐张列，新增往下追加 */
+  (function(){
+    var by=st.discardBy||[];
+    function listFor(p){
+      var items=[];
+      for(var di=0;di<st.discard.length;di++){
+        if((by[di]==null?-1:by[di])===p) items.push({v:st.discard[di], top:di===st.discard.length-1, idx:di});
+      }
+      /* items 已按弃牌先后（discard 数组顺序）排列，不排序 */
+      if(!items.length) return '<span class="discard-none">还没弃过牌</span>';
+      return items.map(function(it){
+        var isNew=it.idx===st.discard.length-1 && app.lastDiscardSeen!==st.discard.length;
+        return '<span class="discard-chip band'+bandOf(it.v)+(it.top?" top":"")+(isNew?" newest":"")+'" title="'+
+          (it.top?"最新弃的，在弃牌顶，可以拿":"已埋在弃牌堆下，拿不回来了")+'">'+it.v+'</span>';
+      }).join("");
+    }
+    var html='<h4>🗑️ 双方弃牌 <b>· 共 '+st.discard.length+' 张</b>（按弃掉先后，从上到下）</h4>'+
+      '<div class="discard-cols">'+
+      '<div class="discard-col"><div class="discard-who opp">'+esc(st.players[opp].name||"对方")+'弃的</div>'+
+        '<div class="discard-list" id="oppDiscardList">'+listFor(opp)+'</div></div>'+
+      '<div class="discard-col"><div class="discard-who me">我弃的</div>'+
+        '<div class="discard-list" id="myDiscardList">'+listFor(me)+'</div></div>'+
+      '</div>';
+    var hasUnknown=st.discard.some(function(_,di){return by[di]==null||by[di]<0;});
+    if(hasUnknown) html+='<div class="discard-cols" style="margin-top:10px"><div class="discard-col">'+
+      '<div class="discard-who">之前弃的</div><div class="discard-list">'+listFor(-1)+'</div></div></div>';
+    html+='<p class="discard-note">越往下越新，带「顶」的是最新弃的、可以拿；上面变灰的已埋在弃牌堆下、拿不回来了。看对方按顺序弃了什么，就能推算他还剩哪些数字。列太长时在列内上下滑动看。</p>';
+    $("discardStrip").innerHTML=html;
+    /* 新增弃牌后自动滚到列底，露出最新一张 */
+    if(app.lastDiscardSeen!==st.discard.length){
+      ["oppDiscardList","myDiscardList"].forEach(function(id){
+        var el=$(id); if(el) el.scrollTop=el.scrollHeight;
+      });
+      app.lastDiscardSeen=st.discard.length;
+    }
+  })();
   /* 引导文案 */
   var guide=$("guideText");
   if(st.phase==="finished"){

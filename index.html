@@ -335,6 +335,16 @@
     bottom:calc(86px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
   .chat-fab .chat-badge{position:absolute; top:-4px; right:-4px}
   .chat-fab:active{transform:scale(.94)}
+  /* 聊天底部弹出面板：点 💬 直接打开，不用下滑找 */
+  body.chat-open .chat-card{position:fixed; left:10px; right:10px; z-index:58;
+    bottom:calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    margin:0; max-height:72dvh; overflow-y:auto;
+    box-shadow:0 24px 60px rgba(20,60,34,.35); border:2px solid var(--green-500)}
+  body.chat-open .chat-fab{background:var(--green-600); color:#fff}
+  .chat-close{margin-left:auto; width:36px; height:36px; min-height:36px; border-radius:50%;
+    border:1.5px solid var(--line); background:#fff; font-size:16px; font-weight:900; color:var(--muted);
+    display:none; align-items:center; justify-content:center}
+  body.chat-open .chat-close{display:inline-flex}
   #emojiLayer{position:fixed; inset:0; pointer-events:none; z-index:55; overflow:hidden}
   .emoji-pop{position:absolute; bottom:18%; display:flex; flex-direction:column; align-items:center; gap:2px;
     animation:emojiFloat 2.6s cubic-bezier(.2,.7,.3,1) forwards}
@@ -427,7 +437,7 @@
     </div>
     <button class="rules-link" id="rulesBtnLobby">第一次玩？先看规则（一分钟看懂）</button>
   </section>
-  <p class="free-note">免费游玩 · 微信里打开就能联机，请保持页面打开别切走太久</p>
+  <p class="free-note">免费游玩 · 微信里打开就能联机，请保持页面打开别切走太久 · 版本 v4</p>
 </main>
 
 <!-- ============ WAITING ============ -->
@@ -521,7 +531,7 @@
         <ul class="log-list" id="logList"></ul>
       </section>
       <section class="card chat-card" id="chatCard">
-        <h3>💬 聊天 <span class="chat-badge hidden" id="chatBadge">0</span></h3>
+        <h3>💬 聊天 <span class="chat-badge hidden" id="chatBadge">0</span><button class="chat-close" id="chatCloseBtn" aria-label="关闭聊天">✕</button></h3>
         <div class="emoji-row" id="emojiRow" aria-label="快捷表情"></div>
         <div class="chat-list" id="chatList" aria-live="polite"></div>
         <div class="chat-input-row">
@@ -1104,6 +1114,7 @@ function bgmUnlock(){
 /* ================= 屏幕切换 ================= */
 function showScreen(name){
   app.screen=name;
+  document.body.classList.remove("chat-open");
   document.body.setAttribute("data-screen",name);
   $("screen-lobby").classList.toggle("hidden", name!=="lobby");
   $("screen-wait").classList.toggle("hidden", name!=="wait");
@@ -1663,9 +1674,10 @@ function initChatUI(){
   $("chatInput").addEventListener("keydown", function(e){ if(e.key==="Enter") doSend(); });
   $("chatFab").onclick=function(){
     app.chatUnread=0; renderChat();
-    $("chatCard").scrollIntoView({behavior:"smooth", block:"center"});
-    setTimeout(function(){ try{ $("chatInput").focus({preventScroll:true}); }catch(e){} }, 450);
+    var open=document.body.classList.toggle("chat-open");
+    if(open) setTimeout(function(){ try{ $("chatInput").focus({preventScroll:true}); }catch(e){} }, 250);
   };
+  $("chatCloseBtn").onclick=function(){ document.body.classList.remove("chat-open"); };
   window.addEventListener("scroll", function(){
     if(app.chatUnread>0 && chatVisible()){ app.chatUnread=0; renderChat(); }
   }, {passive:true});

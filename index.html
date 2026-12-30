@@ -153,6 +153,20 @@
   .turn-banner.mine{background:linear-gradient(180deg,#22c55e,#16a34a); color:#fff}
   .turn-banner.theirs{background:rgba(255,255,255,.92); color:var(--muted)}
   .turn-banner small{display:block; font-size:13.5px; font-weight:700; opacity:.88; margin-top:2px}
+  .turn-timer{display:flex; align-items:center; gap:10px; background:rgba(255,255,255,.92);
+    border-radius:14px; padding:8px 14px; margin:-4px 0 12px; box-shadow:var(--shadow-sm)}
+  .tt-label{font-size:13.5px; font-weight:800; color:var(--muted); white-space:nowrap}
+  .tt-bar{flex:1; height:10px; background:#e3f0dc; border-radius:99px; overflow:hidden}
+  .tt-bar i{display:block; height:100%; border-radius:99px; width:100%;
+    background:linear-gradient(90deg,#4ade80,#16a34a); transition:width .2s linear}
+  .tt-sec{font-size:22px; font-weight:900; color:var(--green-900); min-width:52px; text-align:right;
+    font-variant-numeric:tabular-nums; line-height:1}
+  .tt-sec small{font-size:12px; font-weight:800; color:var(--muted)}
+  .turn-timer.urgent{background:#fef2f2}
+  .turn-timer.urgent .tt-bar i{background:linear-gradient(90deg,#f87171,#dc2626)}
+  .turn-timer.urgent .tt-sec{color:#dc2626; animation:ttPulse .5s ease-in-out infinite alternate}
+  .turn-timer.urgent .tt-label{color:#b91c1c}
+  @keyframes ttPulse{from{transform:scale(1)}to{transform:scale(1.22)}}
 
   .opp-card{display:flex; align-items:center; gap:14px; padding:14px 16px; margin-bottom:12px}
   .opp-info{flex:1; min-width:0}
@@ -437,7 +451,7 @@
     </div>
     <button class="rules-link" id="rulesBtnLobby">第一次玩？先看规则（一分钟看懂）</button>
   </section>
-  <p class="free-note">免费游玩 · 微信里打开就能联机，请保持页面打开别切走太久 · 版本 v5</p>
+  <p class="free-note">免费游玩 · 微信里打开就能联机，请保持页面打开别切走太久 · 版本 v6</p>
 </main>
 
 <!-- ============ WAITING ============ -->
@@ -481,6 +495,11 @@
   </div>
 
   <div class="turn-banner theirs" id="turnBanner" aria-live="polite">准备中…</div>
+  <div class="turn-timer hidden" id="turnTimer" aria-live="off">
+    <span class="tt-label" id="ttLabel">回合倒计时</span>
+    <div class="tt-bar"><i id="ttFill"></i></div>
+    <span class="tt-sec"><span id="ttSec">60</span><small> 秒</small></span>
+  </div>
 
   <div class="game-grid">
     <div class="board-zone">
@@ -560,6 +579,7 @@
     <div class="rule-step"><span class="n">3</span><div><b>放牌：</b>可以放进空格，也可以<b>替换</b>棋盘上已有的牌——被换下来的牌面朝上进公共弃牌区。放的位置必须满足行列递增，合法位置会<b>绿色呼吸高亮</b>，点格子先预览、再确认，不怕误触。</div></div>
     <div class="rule-step"><span class="n">4</span><div><b>弃牌：</b>从牌堆抽的牌如果不想放（或没地方放），可以直接弃掉进公共弃牌区——但要小心，好牌可能被对方拿走。</div></div>
     <div class="rule-step"><span class="n">5</span><div><b>获胜：</b>先填满 16 格的人获胜。若双方牌堆都抽完还没人填满，比<b>空格数</b>（少者胜），再相同比棋盘<b>数字总和</b>（大者胜），还相同算平局。</div></div>
+    <div class="rule-step"><span class="n">6</span><div><b>倒计时：</b>每回合有 <b>60 秒</b>决策时间，最后 10 秒会变红提醒、最后 5 秒有滴答声。超时会自动处理：抽的牌自动弃掉，拿的弃牌自动放到一个合法位置，没抽牌则自动抽一张弃掉。</div></div>
     <div class="rule-note"><b>小技巧：</b>小数字（1–5）适合左上区域，大数字（16–20）适合右下区域；中间的数留给对角线附近。替换不是浪费——把放错位置的牌换出来，往往是翻盘关键。</div>
     <div class="modal-btns" style="margin-top:18px">
       <button class="btn btn-primary" data-close="rulesModal">看懂了，开始玩</button>
@@ -657,7 +677,8 @@ function newGameState(name0, name1){
     piles:[[],[]], pileCounts:[16,16],
     discard:[], pending:null,
     scores:[0,0], winner:null, winReason:"",
-    lastMove:null, moveSeq:0, log:[]
+    lastMove:null, moveSeq:0, log:[],
+    turnId:0, turnStartedAt:0, turnLimit:60
   };
 }
 function dealRound(st){
@@ -672,6 +693,7 @@ function dealRound(st){
   }
   st.pileCounts=[st.piles[0].length, st.piles[1].length];
   st.turn=st.starter;
+  st.turnId=(st.turnId||0)+1; st.turnStartedAt=Date.now(); st.turnLimit=60;
   st.phase="playing";
   st.log=["第 "+st.round+" 局开始，"+st.players[st.starter].name+" 先手。开局 4 张已按大小放上对角线。"];
 }
@@ -698,6 +720,64 @@ function finishIfNeeded(st, mover){
     pushLog(st, st.winReason); return true;
   }
   return false;
+}
+
+/* 回合结束：切到对方并重置 60 秒倒计时（房主时钟为准） */
+function endTurn(st, player){
+  if(finishIfNeeded(st, player)) return;
+  st.turn=1-player;
+  st.turnId=(st.turnId||0)+1;
+  st.turnStartedAt=Date.now();
+}
+
+/* 超时自动处理（房主/单人权威执行）：保守动作，动态里注明 */
+function applyTimeout(st){
+  if(st.phase!=="playing") return false;
+  var player=st.turn, board=st.boards[player], name=st.players[player].name;
+  st.moveSeq++;
+  function placeAuto(tile, note){
+    var best=aiBestPlacement(board, tile, true);
+    var cells=legalCells(board, tile);
+    var idx=best? best.cell : cells[0];
+    var replaced=board[idx]; board[idx]=tile;
+    if(replaced!=null) st.discard.push(replaced);
+    st.pending=null;
+    st.lastMove={player:player, action:replaced!=null?"swap":"place", tile:tile,
+      cell:idx, replaced:replaced, seq:st.moveSeq, timeout:true};
+    pushLog(st, note+"（已填 "+filledCount(board)+"/16）");
+  }
+  if(st.pending && st.pending.player===player && st.pending.source==="discard"){
+    var t1=st.pending.tile;
+    if(legalCells(board,t1).length>0){
+      placeAuto(t1, "⏰ "+name+" 超时，拿的弃牌 "+t1+" 自动放进棋盘。");
+    }else{ /* 理论上拿的时候已校验有合法位，兜底退回弃牌区 */
+      st.discard.push(t1); st.pending=null;
+      st.lastMove={player:player, action:"pass", seq:st.moveSeq, timeout:true};
+      pushLog(st, "⏰ "+name+" 超时，弃牌 "+t1+" 无处可放，退回弃牌区跳过回合。");
+    }
+  }else if(st.pending && st.pending.player===player){
+    var t2=st.pending.tile;
+    st.discard.push(t2); st.pending=null;
+    st.lastMove={player:player, action:"discard", tile:t2, seq:st.moveSeq, timeout:true};
+    pushLog(st, "⏰ "+name+" 超时，自动弃掉抽到的 "+t2+"。");
+  }else if(st.piles[player].length>0){
+    var t3=st.piles[player].pop();
+    st.pileCounts[player]=st.piles[player].length;
+    st.discard.push(t3);
+    st.lastMove={player:player, action:"discard", tile:t3, seq:st.moveSeq, timeout:true};
+    pushLog(st, "⏰ "+name+" 超时未抽牌，自动抽一张弃掉（"+t3+"）。");
+  }else{
+    var top=st.discard.length?st.discard[st.discard.length-1]:null;
+    if(top!=null && legalCells(board,top).length>0){
+      st.discard.pop();
+      placeAuto(top, "⏰ "+name+" 超时，自动拿弃牌 "+top+" 放进棋盘。");
+    }else{
+      st.lastMove={player:player, action:"pass", seq:st.moveSeq, timeout:true};
+      pushLog(st, "⏰ "+name+" 超时，牌堆已空且弃牌放不下，跳过回合。");
+    }
+  }
+  endTurn(st, player);
+  return true;
 }
 
 /* 返回 {ok} 或 {ok:false,error}；只允许当前回合玩家操作 */
@@ -742,7 +822,7 @@ function applyAction(st, player, action){
     pushLog(st, replaced!=null
       ? name+" 把 "+t+" 换进棋盘，换下的 "+replaced+" 进了弃牌区。（已填 "+filledCount(board)+"/16）"
       : name+" 把 "+t+" 放进棋盘。（已填 "+filledCount(board)+"/16）");
-    if(!finishIfNeeded(st, player)) st.turn=1-player;
+    endTurn(st, player);
     return {ok:true};
   }
   if(action.kind==="discard"){
@@ -752,7 +832,7 @@ function applyAction(st, player, action){
     st.discard.push(dt); st.pending=null;
     st.lastMove={player:player, action:"discard", tile:dt, seq:st.moveSeq};
     pushLog(st, name+" 弃掉了抽到的 "+dt+"。");
-    if(!finishIfNeeded(st, player)) st.turn=1-player;
+    endTurn(st, player);
     return {ok:true};
   }
   if(action.kind==="pass"){
@@ -763,7 +843,7 @@ function applyAction(st, player, action){
       return {ok:false,error:"弃牌 "+top2+" 能放，必须拿"};
     st.lastMove={player:player, action:"pass", seq:st.moveSeq};
     pushLog(st, name+" 牌堆已空、弃牌也放不下，跳过这一回合。");
-    if(!finishIfNeeded(st, player)) st.turn=1-player;
+    endTurn(st, player);
     return {ok:true};
   }
   return {ok:false,error:"未知操作"};
@@ -794,7 +874,8 @@ var app={
   aiTimer:null, aiBusy:false,
   lastPendingSeq:-1, lastPlacedSeq:-1, wasMyTurn:false, celebratedRound:-1,
   confirmCallback:null,
-  chat:[], chatUnread:0, lastEmojiAt:0, aiChatTimer:null
+  chat:[], chatUnread:0, lastEmojiAt:0, aiChatTimer:null,
+  clockOffset:0, timerInt:null, lastTickKey:"", timeoutHandledTurnId:-1, lastTimerAt:0
 };
 
 function toast(msg, ms){
@@ -841,6 +922,9 @@ function sfx(kind){
   else if(kind==="win"){ [523,659,784,1047,1319].forEach(function(f,i){ beep(f,.32,i*.13,"triangle",.15); }); }
   else if(kind==="lose"){ [392,330,262].forEach(function(f,i){ beep(f,.3,i*.16,"triangle",.1); }); }
   else if(kind==="join"){ beep(784,.12,0,"sine"); beep(1047,.18,.1,"sine"); }
+  else if(kind==="tick"){ beep(988,.07,0,"square",.045); }
+  else if(kind==="tickUrgent"){ beep(1319,.07,0,"square",.06); beep(1319,.07,.13,"square",.06); }
+  else if(kind==="timeout"){ beep(784,.16,0,"triangle",.14); beep(587,.2,.14,"triangle",.14); }
   else if(kind==="turn"){ /* 轮到你：两声木琴式叮-咚，清脆但不刺耳，约0.4秒 */
     beep(1175,.22,0,"triangle",.22); beep(2350,.1,0,"sine",.05);
     beep(1568,.26,.16,"triangle",.2); beep(3136,.12,.16,"sine",.045);
@@ -1178,6 +1262,70 @@ function renderWait(){
   }
 }
 
+/* ================= 回合倒计时（60 秒） =================
+   房主/单人为权威：turnStartedAt 用房主时钟，随状态同步给客人；
+   客人用消息 ts 估算时钟偏移后本地推算显示，超时判定只在房主端。 */
+function timerNow(){ return Date.now() + (app.mode==="guest"? app.clockOffset : 0); }
+function turnRemaining(st){
+  if(!st || st.phase!=="playing" || !st.turnStartedAt) return null;
+  var limit=st.turnLimit||60;
+  return limit - (timerNow()-st.turnStartedAt)/1000;
+}
+function updateTurnTimer(){
+  var st=app.state, box=$("turnTimer");
+  if(!box) return;
+  if(!st || st.phase!=="playing" || app.screen!=="game"){
+    box.classList.add("hidden"); return;
+  }
+  var rem=turnRemaining(st);
+  if(rem==null){ box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+  var mine=st.turn===app.myIndex;
+  var sec=Math.max(0, Math.ceil(rem));
+  $("ttLabel").textContent=mine? "⏱ 你的回合" : "⏱ "+(st.players[st.turn].name||"对方")+"的回合";
+  $("ttSec").textContent=sec;
+  $("ttFill").style.width=Math.max(0,Math.min(100, rem/(st.turnLimit||60)*100))+"%";
+  box.classList.toggle("urgent", rem<=10);
+  /* 最后 5 秒滴答（只在自己回合响，与音效开关联动）；最后 3 秒双声更急促 */
+  if(mine && sec<=5 && sec>=1){
+    var key=st.turnId+":"+sec;
+    if(app.lastTickKey!==key){
+      app.lastTickKey=key;
+      sfx(sec<=3? "tickUrgent" : "tick");
+    }
+  }
+}
+function timerTick(){
+  var st=app.state;
+  var now=Date.now();
+  var dt=app.lastTimerAt? now-app.lastTimerAt : 0;
+  app.lastTimerAt=now;
+  if(!st || st.phase!=="playing"){ updateTurnTimer(); return; }
+  /* 联机好友断线时对局暂停，倒计时冻结（把开始时间往后推） */
+  if(app.mode==="host" && app.acceptedGuestId && !app.guestConnected && dt>0 && dt<5000){
+    st.turnStartedAt+=dt;
+  }
+  updateTurnTimer();
+  var rem=turnRemaining(st);
+  if(rem==null || rem>0) return;
+  if(app.mode==="guest") return; /* 客人只显示，等房主判定广播 */
+  if(app.timeoutHandledTurnId===st.turnId) return;
+  app.timeoutHandledTurnId=st.turnId;
+  var wasMine=st.turn===app.myIndex;
+  clearTimeout(app.aiTimer); app.aiBusy=false;
+  if(applyTimeout(st)){
+    app.previewCell=null;
+    sfx("timeout");
+    toast(wasMine? "⏰ 超时了，已自动处理这一回合" : "⏰ 对方超时，已自动处理", 3200);
+    afterStateChange();
+  }
+}
+function startTurnTimer(){
+  if(app.timerInt) return;
+  app.lastTimerAt=Date.now();
+  app.timerInt=setInterval(timerTick, 200);
+}
+
 function renderGame(){
   var st=app.state; if(!st) return;
   var me=app.myIndex, opp=1-me;
@@ -1350,6 +1498,8 @@ function renderGame(){
   var dp=$("discardPendingBtn"); if(dp) dp.onclick=function(){ doAction({kind:"discard"}); };
   var ps=$("passBtn"); if(ps) ps.onclick=function(){ doAction({kind:"pass"}); };
   var br=$("barRematchBtn"); if(br) br.onclick=requestRematch;
+
+  updateTurnTimer();
 
   /* 动态 */
   $("logList").innerHTML=st.log.map(function(l){return "<li>"+esc(l)+"</li>";}).join("");
@@ -2098,10 +2248,15 @@ function sanitizeState(raw){
       tile:tileOrNull(raw.lastMove.tile),
       cell:intIn(raw.lastMove.cell,0,15,null),
       replaced:tileOrNull(raw.lastMove.replaced),
-      seq:intIn(raw.lastMove.seq,0,1000000000,0)
+      seq:intIn(raw.lastMove.seq,0,1000000000,0),
+      timeout:raw.lastMove.timeout===true
     };
   }else st.lastMove=null;
   st.moveSeq=intIn(raw.moveSeq,0,1000000000,0);
+  st.turnId=intIn(raw.turnId,0,1000000000,0);
+  st.turnLimit=intIn(raw.turnLimit,10,300,60);
+  st.turnStartedAt=(typeof raw.turnStartedAt==="number" && isFinite(raw.turnStartedAt) && raw.turnStartedAt>0)
+    ? raw.turnStartedAt : Date.now();
   st.log=(Array.isArray(raw.log)? raw.log.slice(0,8):[])
     .map(function(l){ return String(l).slice(0,200); });
   return st;
@@ -2114,6 +2269,10 @@ function onHostMessage(msg){
     if(msg.guestId!==app.guestId) return;
     if(app.hostId && msg.hostId && msg.hostId!==app.hostId) return;
     app.hostId=msg.hostId||app.hostId;
+    if(typeof msg.ts==="number" && isFinite(msg.ts)){
+      var off=msg.ts-Date.now();
+      if(off>-86400000 && off<86400000) app.clockOffset=off;
+    }
     var first=!app.joinSettled;
     app.joinSettled=true; app.hostConnected=true; app.lastHostSeen=Date.now();
     clearTimeout(app.joinTimer);
@@ -2318,6 +2477,7 @@ function askConfirm(title, text, cb){
 
 /* ================= 事件绑定 ================= */
 function init(){
+  startTurnTimer();
   renderSoundBtn();
   bgmLoadChoice();
   renderBgmBtn();
